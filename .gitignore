@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.venv/
+venv/
+env/
+.eggs/
+
+# Test / coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+
+# Claude Code local session directory (per-machine harness state, not project source)
+.claude/
+
+# Artifacts from manual testing
+*.parquet
+*.v2raw.parquet
+/tmp_*
+/scratch/
+side_map.json

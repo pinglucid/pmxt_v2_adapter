@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  sanity:
+    name: Syntax + CLI sanity
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install runtime deps
+        run: pip install -r requirements.txt
+
+      - name: Byte-compile adapter and extender
+        run: |
+          python -m py_compile v2_to_v1_adapter.py
+          python -m py_compile extend_side_map_gamma.py
+          python -m py_compile readme_analyzer.py
+
+      - name: Main adapter --help
+        run: |
+          python v2_to_v1_adapter.py --help
+          python v2_to_v1_adapter.py convert --help
+          python v2_to_v1_adapter.py download --help
+          python v2_to_v1_adapter.py download-and-convert --help
+          python v2_to_v1_adapter.py batch --help
+          python v2_to_v1_adapter.py build-side-map --help
+          python v2_to_v1_adapter.py extract-market-ids --help
+
+      - name: Gamma extender --help (stdlib only)
+        run: python extend_side_map_gamma.py --help
+
+      - name: README analyser passes its own rubric
+        run: python readme_analyzer.py README.md
